@@ -183,7 +183,7 @@
         <div class="min-w-0">
           <div class="flex items-center space-x-1.5 whitespace-nowrap">
             <h1 class="text-sm font-extrabold tracking-tight text-slate-800 leading-none whitespace-nowrap">スマートお小遣い帳</h1>
-            <span class="px-1.5 py-0.2 rounded-full bg-emerald-50 text-emerald-700 font-extrabold text-[8.5px] border border-emerald-200/80 shadow-2xs whitespace-nowrap">v2.00</span>
+            <span class="px-1.5 py-0.2 rounded-full bg-emerald-50 text-emerald-700 font-extrabold text-[8.5px] border border-emerald-200/80 shadow-2xs whitespace-nowrap">v2.01</span>
           </div>
           <span id="headerPeriodSub" class="text-[10px] font-bold text-blue-600 block mt-0.5 leading-none">当月</span>
         </div>
@@ -2037,6 +2037,16 @@
 
         if (document.getElementById('geminiApiKey')) document.getElementById('geminiApiKey').value = geminiApiKey;
         if (document.getElementById('gasUrl')) document.getElementById('gasUrl').value = gasEndpoint;
+
+        const savedTrendCats = localStorage.getItem('okozukai_selected_trend_categories');
+        if (savedTrendCats) {
+          try {
+            const parsedTrendCats = JSON.parse(savedTrendCats);
+            if (Array.isArray(parsedTrendCats) && parsedTrendCats.length > 0) {
+              selectedTrendCategories = new Set(parsedTrendCats);
+            }
+          } catch (_) {}
+        }
       } catch (e) {
         console.error('Storage load failed:', e);
       }
@@ -2077,6 +2087,7 @@
           variable: variableExpenseCategories,
           income: incomeCategories
         }));
+        localStorage.setItem('okozukai_selected_trend_categories', JSON.stringify(Array.from(selectedTrendCategories)));
       } catch (e) {
         console.error('Storage save failed:', e);
       }
@@ -3293,6 +3304,14 @@
       } else {
         selectedTrendCategories.add(catName);
       }
+      saveStoredData();
+      renderExpenseTrendCategoryChips();
+      renderExpenseTrendChart();
+    }
+
+    function resetExpenseTrendCategories() {
+      selectedTrendCategories = new Set(['総支出', variableExpenseCategories[0] || '食費・ランチ']);
+      saveStoredData();
       renderExpenseTrendCategoryChips();
       renderExpenseTrendChart();
     }
