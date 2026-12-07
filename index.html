@@ -5223,14 +5223,16 @@
         }
       } else {
         if (btnIncome) btnIncome.className = 'py-1.5 rounded-lg bg-white text-emerald-600 font-extrabold shadow-xs transition';
-        if (titleGroup) titleGroup.classList.add('hidden');
+        if (titleGroup) titleGroup.classList.remove('hidden');
         if (splitsGroup) splitsGroup.classList.add('hidden');
         if (payLabel) payLabel.textContent = '入金方法';
+        if (titleInput) titleInput.placeholder = '例: 臨時収入、フリマ売上、お小遣い';
         renderCategoryDropdownList();
         if (!editingTxId) {
           chooseManualPaymentMethod('口座入金');
         }
       }
+      updateTitleSuggestions();
       updateSplitsSummaryUI('manual');
     }
 
@@ -5648,7 +5650,11 @@
       if (!datalist || !chipsContainer) return;
       datalist.innerHTML = '';
       chipsContainer.innerHTML = '';
-      if (currentManualType !== 'expense') return;
+      if (currentManualType !== 'expense') {
+        chipsContainer.classList.add('hidden');
+        return;
+      }
+      chipsContainer.classList.remove('hidden');
 
       const freqMap = {};
       transactions.forEach(t => {
